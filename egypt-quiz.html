@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي الحضارة المصرية 🏛️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e12;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0efea;
+    --muted: #888780;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-dark: #3B6D11;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --red-dark: #A32D2D;
+    --gold: #EF9F27;
+    --teal: #5DCAA5;
+    --purple: #7F77DD;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(127,119,221,0.06) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 20%, rgba(93,202,165,0.06) 0%, transparent 50%);
+  }
+
+  #game {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .logo {
+    font-size: 42px;
+    margin-bottom: 8px;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(239,159,39,0.4));
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .header .sub {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ===== STATS ===== */
+  .stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .stat-card {
+    flex: 1;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    text-align: center;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--text); }
+  .stat-value.green { color: var(--teal); }
+  .stat-value.gold { color: var(--gold); }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar {
+    background: var(--surface);
+    border-radius: 99px;
+    height: 4px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--teal));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ===== STREAK ===== */
+  .streak {
+    font-size: 13px;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    min-height: 22px;
+    transition: opacity 0.3s;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(127,119,221,0.08), transparent 70%);
+    border-radius: 50%;
+  }
+  .q-num {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .q-emoji {
+    font-size: 32px;
+    margin-bottom: 10px;
+    display: block;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ===== OPTIONS ===== */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .opt-btn {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-size: 14px;
+    font-family: 'Cairo', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    text-align: right;
+    transition: all 0.15s ease;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--surface2);
+    border-color: rgba(255,255,255,0.25);
+    transform: translateY(-1px);
+  }
+  .opt-btn:active:not(:disabled) { transform: scale(0.98); }
+  .opt-btn.correct {
+    background: rgba(29,158,117,0.15);
+    border-color: var(--green);
+    color: var(--teal);
+  }
+  .opt-btn.wrong {
+    background: rgba(226,75,74,0.12);
+    border-color: var(--red);
+    color: #F09595;
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ===== FEEDBACK ===== */
+  .feedback {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .feedback.correct {
+    background: rgba(29,158,117,0.12);
+    border: 0.5px solid var(--green);
+    color: var(--teal);
+  }
+  .feedback.wrong {
+    background: rgba(226,75,74,0.10);
+    border: 0.5px solid var(--red);
+    color: #F09595;
+  }
+
+  /* ===== NEXT BUTTON ===== */
+  .next-btn {
+    width: 100%;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: 12px;
+    padding: 0.85rem;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Cairo', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: none;
+  }
+  .next-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-screen {
+    text-align: center;
+    padding: 2rem 1rem;
+    display: none;
+  }
+  .result-emoji { font-size: 64px; margin-bottom: 1rem; display: block; }
+  .result-title { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .score-big {
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 1rem 0;
+    text-shadow: 0 0 30px rgba(239,159,39,0.3);
+  }
+  .result-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .result-details {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .result-badge {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .result-badge span { display: block; font-size: 20px; font-weight: 700; color: var(--text); }
+  .restart-btn {
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: 12px;
+    padding: 0.85rem 2.5rem;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Cairo', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .restart-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .animate { animation: fadeIn 0.3s ease forwards; }
+</style>
+</head>
+<body>
+<div id="game">
+  <div class="header">
+    <span class="logo">🏛️</span>
+    <h1>تحدي الحضارة المصرية</h1>
+    <p class="sub">اختبر معلوماتك عن تاريخ مصر العريق</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-label">النقاط</div><div class="stat-value gold" id="score">0</div></div>
+    <div class="stat-card"><div class="stat-label">السؤال</div><div class="stat-value" id="q-counter">1/10</div></div>
+    <div class="stat-card"><div class="stat-label">صح ✓</div><div class="stat-value green" id="correct-count">0</div></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:10%"></div></div>
+
+  <div id="quiz-area">
+    <div class="streak" id="streak-msg"></div>
+    <div class="question-card animate" id="question-card">
+      <div class="q-num" id="q-num">السؤال 1 من 10</div>
+      <span class="q-emoji" id="q-emoji"></span>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn">السؤال التالي ←</button>
+  </div>
+
+  <div class="result-screen" id="result-screen">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="score-big" id="score-big"></div>
+    <div class="result-details">
+      <div class="result-badge">إجابات صح<span id="res-correct">0</span></div>
+      <div class="result-badge">نسبة النجاح<span id="res-pct">0%</span></div>
+    </div>
+    <div class="result-sub" id="result-sub"></div>
+    <button class="restart-btn" onclick="restart()">🔄 العب مرة تانية</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { emoji: "🏺", q: "مين كان أول ملك يوحّد مصر العليا والسفلى؟", opts: ["الملك مينا", "رمسيس الثاني", "تحتمس الثالث", "أمنحوتب الرابع"], ans: 0, fact: "✓ الملك مينا (نارمر) هو أول من وحّد مصر العليا والسفلى حوالي 3100 ق.م وأسّس الأسرة الحاكمة الأولى." },
+  { emoji: "🌊", q: "إيه اللي كان بيخلي النيل يفيض كل سنة وكان مهم للزراعة؟", opts: ["الأمطار في أوروبا", "الأمطار في إثيوبيا وأفريقيا", "ذوبان الثلوج في الجبال", "المد والجزر"], ans: 1, fact: "✓ فيضان النيل كان بيجي من الأمطار الموسمية الغزيرة في إثيوبيا. الطمي اللي كان بييجي مع الفيضان كان بيخلي الأرض خصبة جداً." },
+  { emoji: "📐", q: "الهرم الأكبر في الجيزة اتبنى في عهد مين؟", opts: ["الملك زوسر", "الملك خوفو", "الملك منقرع", "الملك أمنحوتب"], ans: 1, fact: "✓ هرم خوفو اتبنى حوالي 2560 ق.م وظل أطول بناء بشري في العالم لأكتر من 3800 سنة!" },
+  { emoji: "📜", q: "حجر رشيد اتلاقى فين وساعد في فك رموز الهيروغليفية؟", opts: ["الأقصر", "رشيد (روزيتا)", "الإسكندرية", "أسوان"], ans: 1, fact: "✓ حجر رشيد اتلاقى 1799 في مدينة رشيد وعليه نفس النص بثلاث لغات: هيروغليفية وديموطيقية ويونانية." },
+  { emoji: "👸", q: "مين أشهر ملكة في تاريخ مصر القديمة وكانت بتحكم وحدها؟", opts: ["نفرتيتي", "حتشبسوت", "كليوباترا", "تيي"], ans: 1, fact: "✓ حتشبسوت حكمت مصر لأكتر من 20 سنة وبنت كتير من المعابد الرائعة، وكانت بتصوّر نفسها بملامح رجالية في التماثيل." },
+  { emoji: "🏛️", q: "مكتبة الإسكندرية القديمة اتأسست في عهد مين؟", opts: ["بطليموس الأول", "الإسكندر الأكبر", "يوليوس قيصر", "كليوباترا السابعة"], ans: 0, fact: "✓ مكتبة الإسكندرية اتأسست في عهد بطليموس الأول في أوائل القرن الثالث ق.م وكانت من أعظم مراكز المعرفة في العالم القديم." },
+  { emoji: "⚱️", q: "الميّت كان بيتحنّط عشان إيه عند المصريين القدماء؟", opts: ["للحفاظ على الجسم للحياة الآخرة", "لأسباب دينية بحتة", "بسبب المناخ الجاف بس", "لمنع انتشار الأمراض"], ans: 0, fact: "✓ المصريون القدماء كانوا مؤمنين إن الروح محتاجة ترجع لجسم الميت في الحياة الآخرة، فعملية التحنيط كانت بتاخد 70 يوم." },
+  { emoji: "🌟", q: "أبو الهول في الجيزة اتبنى على الأرجح في عهد مين؟", opts: ["الملك خوفو", "الملك خفرع", "الملك منقرع", "الملك سنفرو"], ans: 1, fact: "✓ معظم علماء الآثار بيعتقدوا إن أبو الهول اتبنى في عهد خفرع (2558-2532 ق.م) ووشه بيشبه وشه. طوله 73 متر!" },
+  { emoji: "🐊", q: "الإله المصري إيه اللي كان بيتمثل على صورة تمساح؟", opts: ["أنوبيس", "حورس", "سوبك", "ست"], ans: 2, fact: "✓ سوبك كان إله الماء والنيل والتماسيح. كان المعبود الرئيسي في مناطق الفيوم وكوم أمبو." },
+  { emoji: "📸", q: "في التصوير والفيديو، قاعدة الأثلاث 'Rule of Thirds' معناها إيه؟", opts: ["تقسيم الصورة أفقياً لثلاثة أجزاء متساوية", "تقسيم الصورة بشبكة 3×3 ووضع العناصر عند التقاطعات", "إن تلث الصورة يكون موضوع رئيسي فقط", "إن الإضاءة تيجي من ثلاثة اتجاهات"], ans: 1, fact: "✓ قاعدة الأثلاث من أهم قواعد التصوير! الإطار بيتقسم بخطين أفقيين وخطين رأسيين، والعناصر المهمة بتتحط عند نقاط التقاطع." }
+];
+
+let current = 0, score = 0, correct = 0, streak = 0, answered = false;
+const shuffled = [...questions].sort(() => Math.random() - 0.5);
+
+function render() {
+  const q = shuffled[current];
+  const card = document.getElementById('question-card');
+  card.classList.remove('animate');
+  void card.offsetWidth;
+  card.classList.add('animate');
+
+  document.getElementById('q-num').textContent = `السؤال ${current + 1} من ${shuffled.length}`;
+  document.getElementById('q-counter').textContent = `${current + 1}/${shuffled.length}`;
+  document.getElementById('q-emoji').textContent = q.emoji;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress').style.width = `${((current + 1) / shuffled.length) * 100}%`;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('streak-msg').textContent = streak >= 2 ? `🔥 ${streak} إجابات صح متتالية! +5 نقاط إضافية` : '';
+  answered = false;
+
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => answer(i, q, btn);
+    container.appendChild(btn);
+  });
+}
+
+function answer(chosen, q, btn) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+
+  if (chosen === q.ans) {
+    btn.classList.add('correct');
+    const bonus = streak >= 2 ? 5 : 0;
+    score += 10 + bonus;
+    correct++;
+    streak++;
+    fb.className = 'feedback correct';
+    fb.textContent = q.fact;
+    document.getElementById('score').textContent = score;
+    document.getElementById('correct-count').textContent = correct;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn')[q.ans].classList.add('correct');
+    streak = 0;
+    fb.className = 'feedback wrong';
+    fb.textContent = `✗ غلط. الإجابة الصح: ${q.opts[q.ans]}. ${q.fact.replace('✓ ', '')}`;
+  }
+
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('streak-msg').textContent = streak >= 2 ? `🔥 ${streak} إجابات صح متتالية!` : '';
+}
+
+document.getElementById('next-btn').onclick = () => {
+  current++;
+  if (current >= shuffled.length) showResult();
+  else render();
+};
+
+function showResult() {
+  document.getElementById('quiz-area').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  rs.classList.add('animate');
+  const pct = Math.round((correct / shuffled.length) * 100);
+  document.getElementById('score-big').textContent = `${score} نقطة`;
+  document.getElementById('res-correct').textContent = `${correct}/${shuffled.length}`;
+  document.getElementById('res-pct').textContent = `${pct}%`;
+  let emoji, title, sub;
+  if (pct >= 90) { emoji = '🏆'; title = 'أنت فرعون المعرفة!'; sub = `أنهيت الاختبار بنتيجة رائعة! معلوماتك عن التاريخ المصري والتصوير مبهرة.`; }
+  else if (pct >= 70) { emoji = '🌟'; title = 'ممتاز جداً!'; sub = `نتيجة قوية! أنت بتعرف كتير عن حضارة مصر العريقة.`; }
+  else if (pct >= 50) { emoji = '👍'; title = 'كويس!'; sub = `نتيجة معقولة. تقدر تتحسن أكتر مع الاطلاع على التاريخ المصري.`; }
+  else { emoji = '📚'; title = 'استمر في التعلم!'; sub = `مفيش مشكلة! في كتير حلوة هتتعلمها عن حضارة مصر الرائعة.`; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub;
+}
+
+function restart() {
+  current = 0; score = 0; correct = 0; streak = 0;
+  shuffled.sort(() => Math.random() - 0.5);
+  document.getElementById('score').textContent = 0;
+  document.getElementById('correct-count').textContent = 0;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
